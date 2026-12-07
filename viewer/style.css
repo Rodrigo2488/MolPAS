@@ -1,0 +1,54 @@
+/* Base da página */
+html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background-color: #ffffff;
+}
+
+#viewer_3D {
+    width: 100%; height: 100%; position: absolute; z-index: 1;
+}
+
+/* Tela de Carregamento (Overlay) */
+#tela-carregamento {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 10; display: flex; flex-direction: column; 
+    align-items: center; justify-content: center;
+    background-color: #ffffff; font-family: Arial, sans-serif; color: #333333;
+    transition: opacity 0.4s ease;
+}
+
+/* Spinner carregamento em CSS */
+.spinner {
+    --uib-size: 50px; --uib-color: #3781f8; --uib-speed: .9s; --uib-stroke: 5px;
+    --mask-size: calc(var(--uib-size) / 2 - var(--uib-stroke));
+    position: relative; display: flex; align-items: center; justify-content: flex-start;
+    height: var(--uib-size); width: var(--uib-size);
+    -webkit-mask: radial-gradient(circle var(--mask-size), transparent 99%, #000 100%);
+    mask: radial-gradient(circle var(--mask-size), transparent 99%, #000 100%);
+    background-image: conic-gradient(transparent 25%, var(--uib-color));
+    animation: spin calc(var(--uib-speed)) linear infinite; border-radius: 50%;
+    margin-bottom: 15px; 
+}
+
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+#texto-status { font-weight: bold; font-size: 14px; letter-spacing: 0.5px;}
+
+/* Tela de Estado Vazio (Placeholder) */
+#tela-vazio {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 5; display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #666666; pointer-events: none;
+    text-align: center; padding: 20px; box-sizing: border-box;
+}
+
+#icone-vazio {
+    margin-bottom: 14px; opacity: 0.6;
+}
+
+#texto-vazio {
+    font-size: 14px; font-weight: 500; color: #777777;
+    max-width: 320px; line-height: 1.4;
+}

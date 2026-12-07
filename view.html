@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MolPAS 3D Viewer</title>
+    
+    <!-- Puxa o seu CSS -->
+    <link rel="stylesheet" href="viewer/style.css">
+    
+    <!-- Puxa a biblioteca 3Dmol -->
+    <script src="viewer/3Dmol-min.js"></script>
+</head>
+<body>
+
+    <!-- CAMADA SUPERIOR: Spinner -->
+    <div id="tela-carregamento">
+        <div class="spinner"></div>
+        <div id="texto-status">Loading structure...</div>
+    </div>
+
+    <!-- CAMADA VAZIO: Mensagem quando não há estruturas -->
+    <div id="tela-vazio" style="display: none;">
+        <svg id="icone-vazio" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#888888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <div id="texto-vazio">No structure loaded. Open a file or PDB to view.</div>
+    </div>
+
+    <!-- CAMADA INFERIOR: Renderizador -->
+    <div id="viewer_3D"></div>
+
+    <!-- Puxa a sua lógica JavaScript -->
+    <script src="viewer/app.js?v=10"></script>
+
+</body>
+</html>

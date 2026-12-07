@@ -1,0 +1,1 @@
+from menubar.helpmenu import configurar_menu_help

@@ -1,0 +1,30 @@
+# Ferramentas de desenvolvimento, agentes e IDE
+.agents/
+.stitch/
+.vscode/
+
+# Cache e ambientes Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Build, empacotamento, backups e executáveis
+build/
+dist/
+backup/
+*.spec
+*.exe
+*.zip
+
+# Binários externos distribuídos via Releases e atalhos locais
+bin/
+MolPAS.bat
+
+# Arquivos de sistema e logs
+.DS_Store
+Thumbs.db
+*.log

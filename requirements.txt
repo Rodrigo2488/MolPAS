@@ -1,0 +1,14 @@
+PyQt6>=6.11.0
+PyQt6-WebEngine>=6.11.0
+rdkit>=2026.3.2
+meeko>=0.7.1
+openmm>=8.6.0
+pdbfixer>=1.12.0
+MDAnalysis>=2.10.0
+prolif>=2.2.1
+biopython>=1.87
+ProDy>=2.6.1
+numpy>=2.4.6
+scipy>=1.18.0
+pandas>=3.0.3
+pillow>=12.2.0
