@@ -14,6 +14,8 @@ AppPublisher={#MyAppPublisher}
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\icone.ico
 DefaultDirName={autopf}\{#MyAppName}
+UsePreviousAppDir=yes
+CloseApplications=yes
 DefaultGroupName={#MyAppName}
 OutputDir=.\
 OutputBaseFilename=MolPAS_Setup_v0.0.2
@@ -40,7 +42,8 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\icone.ico"
 
 [Run]
-Description: "Launch MolPAS"; Filename: "{app}\{#MyAppExeName}"; Flags: nowait postinstall skipifsilent
+Description: "Launch MolPAS"; Filename: "{app}\{#MyAppExeName}"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent runasoriginaluser
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"
@@ -68,12 +71,23 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   ZipPath: String;
+  CustomPayload: String;
 begin
   Result := True;
   if CurPageID = wpReady then begin
-    DownloadPage.Clear;
     ZipPath := ExpandConstant('{tmp}\MolPAS_Payload.zip');
+    CustomPayload := ExpandConstant('{param:PAYLOAD|}');
+    if (CustomPayload <> '') and FileExists(CustomPayload) then begin
+      if not RenameFile(CustomPayload, ZipPath) then
+        FileCopy(CustomPayload, ZipPath, False);
+      Result := True;
+      Exit;
+    end;
+
+    DownloadPage.Clear;
     DownloadPage.Add('{#PayloadURL}', 'MolPAS_Payload.zip', '');
+    if WizardSilent then
+      WizardForm.Show;
     DownloadPage.Show;
     try
       try
