@@ -60,28 +60,7 @@ def atualizar_menu_recentes(window):
         window.recent_menu.addAction(acao)
 
 def abrir_arquivo_recente(window, caminho):
-    # Importacoes feitas aqui dentro para evitar erros de referencia circular
-    from menubar.file_menu.open_file import open_file
-    from viewer.view import Molecule3DViewer
-
-    # Manda o caminho direto, desempacotando moleculas e destino
+    # Roteia abertura direta de estruturas ou projetos .mpas recentes
+    from menubar.file_menu.open_file import open_file, despachar_moleculas
     moleculas, destino = open_file(window, caminho_direto=caminho)
-
-    if moleculas:
-        aba_atual = window.central_tabs.currentWidget() if (hasattr(window, 'central_tabs') and window.central_tabs.count() > 0) else None
-        if destino == 'current' and isinstance(aba_atual, Molecule3DViewer):
-            arvore = getattr(aba_atual, 'arvore_lateral', None)
-            if arvore: arvore.blockSignals(True)
-            aba_atual.inserir_moleculas(moleculas)
-            if arvore: arvore.blockSignals(False)
-        else:
-            if len(moleculas) == 1:
-                nome_aba = moleculas[0].nome
-            elif all(getattr(m, 'categoria', '') == 'Ligands' for m in moleculas):
-                nome_aba = f"Library ({len(moleculas)})"
-            else:
-                nome_aba = f"Complex ({len(moleculas)})"
-            aba_3d = Molecule3DViewer(moleculas)
-            window.protein_view(nome_aba, aba_3d)
-
-        adicionar_recente(window, caminho)
+    despachar_moleculas(window, moleculas, destino)

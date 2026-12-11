@@ -96,6 +96,9 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
 
         cx, cy, cz = config["center"]
         sx, sy, sz = config["size"]
+        max_run = int(config.get("max_poses_run", 5))
+        # Buffer maior evita perda de poses por colapso no refinamento continuo do Vina
+        num_modes_vina = str(max(20, max_run * 4))
         
         if maps_prefix:
             cmd = [
@@ -104,7 +107,7 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
                 "--maps", maps_prefix,
                 "--scoring", "ad4",
                 "--exhaustiveness", str(config["exhaustiveness"]),
-                "--num_modes", str(config["max_poses_run"]),
+                "--num_modes", num_modes_vina,
                 "--cpu", str(config["cpu_threads"]),
                 "--seed", str(seed_usada),
                 "--out", out_path
@@ -120,7 +123,7 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
                 "--size_x", str(sx), "--size_y", str(sy), "--size_z", str(sz),
                 "--spacing", str(config["spacing"]),
                 "--exhaustiveness", str(config["exhaustiveness"]),
-                "--num_modes", str(config["max_poses_run"]),
+                "--num_modes", num_modes_vina,
                 "--cpu", str(config["cpu_threads"]),
                 "--seed", str(seed_usada),
                 "--out", out_path
@@ -134,6 +137,11 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
             cmd.extend(["--energy_range", str(config["energy_range"])])
         else:
             cmd.extend(["--energy_range", "999"])
+
+        if config.get("use_min_rmsd", True):
+            cmd.extend(["--min_rmsd", str(config.get("min_rmsd", 1.0))])
+        else:
+            cmd.extend(["--min_rmsd", "0.25"])
 
         linha_cmd_texto = " ".join(cmd)
         
@@ -203,7 +211,8 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
                         try:
                             pose_idx = int(partes[0])
                             affinity = float(partes[1])
-                            cb_log(f"[{lig_nome} - Run {run_idx}] Pose {pose_idx} ranked: {affinity} kcal/mol", "#666666")
+                            if pose_idx <= max_run:
+                                cb_log(f"[{lig_nome} - Run {run_idx}] Pose {pose_idx} ranked: {affinity} kcal/mol", "#666666")
                         except ValueError:
                             pass
                             
@@ -219,7 +228,6 @@ def executar_vina_run(config, temp_dir, rec_path, lig_nome, lig_path, run_idx, c
                 msg_erro = linhas_saida[-1]
             raise Exception(msg_erro or "Execution failed or crashed.")
             
-        max_run = int(config.get("max_poses_run", 5))
         poses_extraidas = extrair_resultados(out_path)[:max_run]
         return True, seed_usada, poses_extraidas
         

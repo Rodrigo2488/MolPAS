@@ -38,7 +38,7 @@ class MolpasSplash(QWidget):
     ALTURA = 350
     MARGEM = 24  
 
-    def __init__(self, versao="v0.0.2"):
+    def __init__(self, versao="v0.0.3"):
         super().__init__()
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint |
                             Qt.WindowType.WindowStaysOnTopHint |

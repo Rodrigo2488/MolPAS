@@ -45,12 +45,22 @@ def open_file(window, window_name="Open Molecular Structure(s)", caminho_direto=
     if caminho_direto:
         caminhos = [caminho_direto]
     else:
-        filtros = (
-            "All Supported Files (*.pdb *.pdbqt *.cif *.mmcif *.sdf *.mol *.mol2 *.csv);;"
-            "Protein Format (*.pdb *.pdbqt *.cif *.mmcif);;"
-            "Ligand / Library Format (*.sdf *.mol *.mol2 *.csv);;"
-            "All Files (*)"
-        )
+        suporta_mpas = hasattr(window, "protein_view") and destino_padrao != "current"
+        if suporta_mpas:
+            filtros = (
+                "All Supported Files (*.pdb *.pdbqt *.cif *.mmcif *.sdf *.mol *.mol2 *.csv *.mpas);;"
+                "MolPAS Project (*.mpas);;"
+                "Protein Format (*.pdb *.pdbqt *.cif *.mmcif);;"
+                "Ligand / Library Format (*.sdf *.mol *.mol2 *.csv);;"
+                "All Files (*)"
+            )
+        else:
+            filtros = (
+                "All Supported Files (*.pdb *.pdbqt *.cif *.mmcif *.sdf *.mol *.mol2 *.csv);;"
+                "Protein Format (*.pdb *.pdbqt *.cif *.mmcif);;"
+                "Ligand / Library Format (*.sdf *.mol *.mol2 *.csv);;"
+                "All Files (*)"
+            )
         caminhos, _ = QFileDialog.getOpenFileNames(window, window_name, "", filtros)
 
     moleculas_catalogadas = []
@@ -70,6 +80,17 @@ def open_file(window, window_name="Open Molecular Structure(s)", caminho_direto=
             formato_limpo = extensao.replace('.', '').lower()
 
             try:
+                # 0. Projetos dedicados do MolPAS (.mpas)
+                if formato_limpo == 'mpas':
+                    QApplication.restoreOverrideCursor()
+                    if hasattr(window, "protein_view"):
+                        from menubar.file_menu.open_mpas import abrir_mpas
+                        abrir_mpas(window, caminho)
+                    else:
+                        QMessageBox.warning(window, "Invalid Format", f"'{nome_molecula}' cannot be imported here. Use File -> Open.")
+                    QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                    continue
+
                 # 1. Tratamento para bibliotecas e ligantes multiplos (SDF / CSV)
                 if formato_limpo in ('sdf', 'csv'):
                     reg_temp = RegistroMolecula(id=-1, nome=nome_seguro, formato=formato_limpo, caminho=caminho, conteudo='', biblioteca=True)
@@ -164,3 +185,29 @@ def open_file(window, window_name="Open Molecular Structure(s)", caminho_direto=
         QApplication.restoreOverrideCursor()
 
     return moleculas_catalogadas, destino_escolhido
+
+# Insere moleculas na aba 3D ativa ou cria uma nova aba de visualizacao
+def despachar_moleculas(window, moleculas, destino="new"):
+    if not moleculas:
+        return
+    from viewer.view import Molecule3DViewer
+    from menubar.file_menu.recentes import adicionar_recente
+    aba_atual = window.central_tabs.currentWidget() if (hasattr(window, "central_tabs") and window.central_tabs.count() > 0) else None
+    if destino == "current" and isinstance(aba_atual, Molecule3DViewer):
+        arvore = getattr(aba_atual, "arvore_lateral", None)
+        if arvore:
+            arvore.blockSignals(True)
+        aba_atual.inserir_moleculas(moleculas)
+        if arvore:
+            arvore.blockSignals(False)
+    else:
+        if len(moleculas) == 1:
+            nome_aba = moleculas[0].nome
+        elif all(getattr(m, "categoria", "") == "Ligands" for m in moleculas):
+            nome_aba = f"Library ({len(moleculas)})"
+        else:
+            nome_aba = f"Complex ({len(moleculas)})"
+        window.protein_view(nome_aba, Molecule3DViewer(moleculas))
+    for mol in moleculas:
+        if getattr(mol, "caminho", None):
+            adicionar_recente(window, mol.caminho)

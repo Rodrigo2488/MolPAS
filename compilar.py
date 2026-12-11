@@ -2,7 +2,7 @@ import os
 import sys
 import subprocess
 
-APP_VERSION = "v0.0.2"
+APP_VERSION = "v0.0.3"
 
 def verificar_dependencias():
     # Valida bibliotecas essenciais no ambiente Python ativo

@@ -261,18 +261,8 @@ class BuildComplexTab(QWidget):
     def aplicar_estilos_visuais(self):
         if not hasattr(self, 'viewer') or not self.viewer or not getattr(self, 'registros', None):
             return
-        from menubar.edit_menu.visualizacao import _obter_estilo_proteina, _obter_estilo_ligante
-        estilo_prot, estilo_lig = _obter_estilo_proteina(self), _obter_estilo_ligante(self)
-        js_cmds = ["(() => { try { if (typeof viewer !== 'undefined' && viewer) { viewer.setStyle({}, {});"]
-        if self.proteina_atual:
-            js_cmds.append(f"viewer.setStyle({{model: 0}}, {estilo_prot});")
-            if len(self.registros) > 1:
-                js_cmds.append(f"viewer.setStyle({{model: 1}}, {estilo_lig});")
-        elif len(self.registros) > 0:
-            js_cmds.append(f"viewer.setStyle({{model: 0}}, {estilo_lig});")
-        js_cmds.append("viewer.render(); } return true; } catch(e) { return false; } })()")
-        def _cb_estilos(res): pass
-        self.viewer.page().runJavaScript("\n".join(js_cmds), _cb_estilos)
+        from menubar.edit_menu.visualizacao import js_estilo_complexo
+        self.viewer.page().runJavaScript(js_estilo_complexo(self), lambda res: None)
 
     def exportar_complexo(self):
         if not self.proteina_atual:

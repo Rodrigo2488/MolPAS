@@ -28,6 +28,7 @@ def _criar_eixo(texto, spinbox):
 class WidgetConfigDocking(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._modo_rmsd = False
         self.locale_en = QLocale(QLocale.Language.English, QLocale.Country.UnitedStates)
         self.mapa_cavidades = {}
         self.residuos_flexiveis = []
@@ -57,7 +58,7 @@ class WidgetConfigDocking(QWidget):
         layout_engine.addRow("Spacing (Å):", self.spin_spacing)
         self.spin_exhaustiveness = QSpinBox()
         self.spin_exhaustiveness.setRange(1, 128)
-        self.spin_exhaustiveness.setValue(28)
+        self.spin_exhaustiveness.setValue(16)
         layout_engine.addRow("Exhaustiveness:", self.spin_exhaustiveness)
         linha_superior.addWidget(grupo_engine, stretch=1)
         
@@ -221,6 +222,22 @@ class WidgetConfigDocking(QWidget):
     def set_receptor_dados(self, receptor_payload, receptor_repaired_pdb=""):
         self.receptor_payload = receptor_payload
         self.receptor_repaired_pdb = receptor_repaired_pdb
+
+    # Aplica perfil padrao para docking normal (ativar=True) ou redocking RMSD (ativar=False)
+    def definir_filtros_padrao(self, ativar):
+        modo_rmsd = not bool(ativar)
+        if self._modo_rmsd == modo_rmsd:
+            return
+        self._modo_rmsd = modo_rmsd
+        self.chk_energy.setChecked(not modo_rmsd)
+        self.chk_rmsd.setChecked(not modo_rmsd)
+        if modo_rmsd:
+            self.spin_exhaustiveness.setValue(28)
+            total = min(self.spin_poses_ret.maximum(), self.spin_runs.value() * self.spin_poses_run.value())
+            self.spin_poses_ret.setValue(total)
+        else:
+            self.spin_exhaustiveness.setValue(16)
+            self.spin_poses_ret.setValue(5)
 
     def _abrir_dialogo_flexiveis(self):
         from menubar.dock_menu.docking_flex_dialog import DialogFlexibleResidues

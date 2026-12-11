@@ -60,6 +60,26 @@ def _obter_estilo_ligante(view_widget, resn="", esta_selecionado=False):
         return f"{{stick: {{radius: 0.15, color: '{cor}'}}, sphere: {{radius: 0.35, color: '{cor}'}}}}"
     return "{stick: {colorscheme: 'Jmol', radius: 0.22}}"
 
+# Monta comandos JS do Build Complex preservando metais, hidroxilas e cofatores
+def js_estilo_complexo(view_widget):
+    est_prot = _obter_estilo_proteina(view_widget)
+    est_lig = _obter_estilo_ligante(view_widget)
+    metais_js = json.dumps(sorted(METAIS_IONS))
+    oh_js = json.dumps(sorted(OH_RES))
+    cmds = ["(() => { try { if (typeof viewer !== 'undefined' && viewer) { viewer.setStyle({}, {});"]
+    if getattr(view_widget, "proteina_atual", None):
+        cmds.append(f"viewer.setStyle({{model: 0, hetflag: false}}, {est_prot});")
+        cmds.append("viewer.setStyle({model: 0, hetflag: true}, {stick: {colorscheme: 'Jmol', radius: 0.22}});")
+        cmds.append(f"viewer.setStyle({{model: 0, resn: {metais_js}}}, {{sphere: {{colorscheme: 'Jmol', radius: 0.65}}}});")
+        cmds.append(f"viewer.setStyle({{model: 0, resn: {oh_js}}}, {{stick: {{colorscheme: 'Jmol', radius: 0.22}}, sphere: {{colorscheme: 'Jmol', radius: 0.35}}}});")
+        cmds.append("viewer.setStyle({model: 0, resn: ['HOH', 'WAT']}, {sphere: {color: 'deepskyblue', radius: 0.2}});")
+        if len(getattr(view_widget, "registros", [])) > 1:
+            cmds.append(f"viewer.setStyle({{model: 1}}, {est_lig});")
+    elif len(getattr(view_widget, "registros", [])) > 0:
+        cmds.append(f"viewer.setStyle({{model: 0}}, {est_lig});")
+    cmds.append("viewer.render(); } return true; } catch(e) { return false; } })()")
+    return "\n".join(cmds)
+
 def alternar_visibilidade(item, view_widget):
     atualizar_visual(view_widget)
 

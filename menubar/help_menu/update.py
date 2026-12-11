@@ -9,7 +9,7 @@ from menubar.help_menu.update_worker import (
     parse_versao, achar_asset_exe, executar_instalador
 )
 
-VERSAO_ATUAL = "v0.0.2"
+VERSAO_ATUAL = "v0.0.3"
 
 class JanelaAtualizacao(QDialog):
     def __init__(self, parent=None):

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Rodrigo2488/MolPAS/releases"><img src="https://img.shields.io/badge/release-v0.0.2-1e5aab" alt="Release v0.0.2" /></a>
+  <a href="https://github.com/Rodrigo2488/MolPAS/releases"><img src="https://img.shields.io/badge/release-v0.0.3-1e5aab" alt="Release v0.0.3" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20x64-334155" alt="Platform Windows x64" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3+-166534" alt="License GPLv3+" /></a>
 </p>

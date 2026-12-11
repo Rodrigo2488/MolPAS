@@ -114,6 +114,7 @@ class JanelaDocking(QDialog):
         layout_rmsd.addWidget(self.combo_rmsd)
         layout_rmsd.addStretch()
         layout.addLayout(layout_rmsd)
+        self.combo_rmsd.currentTextChanged.connect(self._ao_mudar_referencia_rmsd)
 
     def set_3d_viewer(self, widget_viewer):
         for i in reversed(range(self.layout_esq_interno.count())):
@@ -122,6 +123,40 @@ class JanelaDocking(QDialog):
                 widget.setParent(None)
         self.viewer_3d = widget_viewer
         self.layout_esq_interno.addWidget(widget_viewer)
+
+    # Restaura receptor, ligantes e parametros a partir de estrutura .mpas
+    def carregar_dados_mpas(self, dados, nome_padrao="Receptor_From_Project", mostrar_aviso=False):
+        if not isinstance(dados, dict):
+            return False
+        metadata = dados.get("metadata", {})
+        tipo_projeto = dados.get("type")
+        if isinstance(metadata, dict) and metadata.get("module") == "Molecular Docking":
+            workspace = dados.get("workspace_state", {})
+            rec_payload = workspace.get("receptor_payload", "")
+            if rec_payload:
+                self._processar_receptor_importado(nome_padrao, rec_payload)
+            for nome_lig, payload_lig in workspace.get("ligantes_payloads", {}).items():
+                self._processar_ligante_importado(nome_lig, payload_lig)
+            self.mols_gabarito_restaurados = workspace.get("gabaritos_sdf", {})
+            self.pagina_2.carregar_setup(dados.get("calculation_setup", {}))
+            if mostrar_aviso:
+                QMessageBox.information(self, "Project Restored", "Docking project loaded successfully!")
+            return True
+        if tipo_projeto == "protein_receptor":
+            rec_info = dados.get("receptor", {})
+            if rec_info.get("pdbqt_payload"):
+                self._processar_receptor_importado(rec_info.get("nome", nome_padrao), rec_info["pdbqt_payload"])
+            return True
+        if tipo_projeto == "ligand_batch":
+            if not hasattr(self, "mols_gabarito_restaurados"):
+                self.mols_gabarito_restaurados = {}
+            for lig in dados.get("ligantes", []):
+                if lig.get("nome") and lig.get("pdbqt"):
+                    self._processar_ligante_importado(lig["nome"], lig["pdbqt"])
+                    if lig.get("sdf_block"):
+                        self.mols_gabarito_restaurados[lig["nome"]] = lig["sdf_block"]
+            return True
+        return False
 
     def importar_arquivos_inteligente(self):
         caminhos, _ = QFileDialog.getOpenFileNames(
@@ -132,30 +167,11 @@ class JanelaDocking(QDialog):
         try:
             for caminho in caminhos:
                 nome_arquivo = os.path.basename(caminho)
-                if caminho.endswith('.mpas'):
+                if caminho.lower().endswith('.mpas'):
                     with open(caminho, 'r', encoding='utf-8') as f:
                         dados = json.load(f)
-                    metadata = dados.get("metadata", {})
-                    tipo_projeto = dados.get("type")
-                    if metadata.get("module") == "Molecular Docking":
-                        workspace = dados.get("workspace_state", {})
-                        rec_payload = workspace.get("receptor_payload", "")
-                        if rec_payload:
-                            self._processar_receptor_importado("Receptor_From_Project", rec_payload)
-                        for nome_lig, payload_lig in workspace.get("ligantes_payloads", {}).items():
-                            self._processar_ligante_importado(nome_lig, payload_lig)
-                        self.mols_gabarito_restaurados = workspace.get("gabaritos_sdf", {})
-                        self.pagina_2.carregar_setup(dados.get("calculation_setup", {}))
-                        QMessageBox.information(self, "Project Restored", "Docking project loaded successfully!")
-                        continue
-                    elif tipo_projeto == "protein_receptor":
-                        rec_info = dados.get("receptor", {})
-                        self._processar_receptor_importado(rec_info.get("nome", nome_arquivo), rec_info.get("pdbqt_payload", ""))
-                    elif tipo_projeto == "ligand_batch":
-                        for lig in dados.get("ligantes", []):
-                            if lig.get("nome") and lig.get("pdbqt"):
-                                self._processar_ligante_importado(lig["nome"], lig["pdbqt"])
-                elif caminho.endswith('.pdbqt'):
+                    self.carregar_dados_mpas(dados, "Receptor_From_Project", mostrar_aviso=True)
+                elif caminho.lower().endswith('.pdbqt'):
                     with open(caminho, 'r', encoding='utf-8') as f:
                         conteudo = f.read()
                     atom_count = sum(1 for l in conteudo.splitlines() if l.startswith("ATOM"))
@@ -192,6 +208,10 @@ class JanelaDocking(QDialog):
             no.setFlags(no.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             no.setCheckState(0, Qt.CheckState.Checked)
             self.combo_rmsd.addItem(nome)
+
+    def _ao_mudar_referencia_rmsd(self, texto):
+        if hasattr(self, "pagina_2"):
+            self.pagina_2.definir_filtros_padrao(texto == "None")
 
     def ir_para_proxima_pagina(self):
         if self.stacked_widget.currentIndex() == 0:

@@ -1,11 +1,11 @@
 ; Script do Inno Setup 7 - Web Installer (Stub Installer estilo Chrome)
 #define MyAppName "MolPAS"
-#define MyAppVersion "v0.0.2"
+#define MyAppVersion "v0.0.3"
 #define MyAppPublisher "Rodrigo Santos"
 #define MyAppExeName "MolPAS.exe"
 
 ; Link direto de download no GitHub Releases
-#define PayloadURL "https://github.com/Rodrigo2488/MolPAS-Dependencies/releases/download/v0.0.2-dependencies/MolPAS_Payload.zip"
+#define PayloadURL "https://github.com/Rodrigo2488/MolPAS-Dependencies/releases/download/v0.0.3-dependencies/MolPAS_Payload.zip"
 
 [Setup]
 AppName={#MyAppName}
@@ -18,7 +18,7 @@ UsePreviousAppDir=yes
 CloseApplications=yes
 DefaultGroupName={#MyAppName}
 OutputDir=.\
-OutputBaseFilename=MolPAS_Setup_v0.0.2
+OutputBaseFilename=MolPAS_Setup_v0.0.3
 Compression=lzma2/ultra64
 SolidCompression=yes
 SetupIconFile=icone.ico

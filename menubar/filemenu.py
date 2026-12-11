@@ -1,35 +1,17 @@
 from PyQt6.QtCore import QTimer
 from menubar.file_menu import save_image
-from menubar.file_menu.open_file import open_file
+from menubar.file_menu.open_file import open_file, despachar_moleculas
 from menubar.file_menu.open_pdb import online_pdb
 from viewer.view import Molecule3DViewer
 from menubar.file_menu.save import executar_save, executar_save_as
-from menubar.file_menu.recentes import atualizar_menu_recentes, adicionar_recente
-from menubar.edit_menu.visualizacao import atualizar_visual
+from menubar.file_menu.recentes import atualizar_menu_recentes
 
 
 def configurar_menu_file(window, menu_bar):
     filemenu = menu_bar.addMenu("File")
     def abrir_arquivo():
         moleculas, destino = open_file(window)
-        if moleculas:
-            aba_atual = window.central_tabs.currentWidget() if (hasattr(window, 'central_tabs') and window.central_tabs.count() > 0) else None
-            if destino == 'current' and isinstance(aba_atual, Molecule3DViewer):
-                arvore = getattr(aba_atual, 'arvore_lateral', None)
-                if arvore: arvore.blockSignals(True)
-                aba_atual.inserir_moleculas(moleculas)
-                if arvore: arvore.blockSignals(False)
-            else:
-                if len(moleculas) == 1:
-                    nome_aba = moleculas[0].nome
-                elif all(getattr(m, 'categoria', '') == 'Ligands' for m in moleculas):
-                    nome_aba = f"Library ({len(moleculas)})"
-                else:
-                    nome_aba = f"Complex ({len(moleculas)})"
-                aba_3d = Molecule3DViewer(moleculas)
-                window.protein_view(nome_aba, aba_3d)
-            for mol in moleculas:
-                adicionar_recente(window, mol.caminho)
+        despachar_moleculas(window, moleculas, destino)
 
     def acao_abrir_pdb():
         online_pdb(window)
@@ -38,18 +20,7 @@ def configurar_menu_file(window, menu_bar):
         aba_atual = window.central_tabs.currentWidget() if (hasattr(window, 'central_tabs') and window.central_tabs.count() > 0) else None
         qtd_existente = len(aba_atual.arvore_lateral.registros) if (isinstance(aba_atual, Molecule3DViewer) and hasattr(aba_atual, 'arvore_lateral') and hasattr(aba_atual.arvore_lateral, 'registros')) else 0
         novas_moleculas, destino = open_file(window, "Insert Molecular Structure(s)", start_id=qtd_existente, destino_padrao="current")
-        if novas_moleculas:
-            if destino == 'current' and isinstance(aba_atual, Molecule3DViewer):
-                arvore = getattr(aba_atual, 'arvore_lateral', None)
-                if arvore: arvore.blockSignals(True)
-                aba_atual.inserir_moleculas(novas_moleculas)
-                if arvore: arvore.blockSignals(False)
-            else:
-                nome_aba = novas_moleculas[0].nome if len(novas_moleculas) == 1 else (f"Library ({len(novas_moleculas)})" if all(getattr(m, 'categoria', '') == 'Ligands' for m in novas_moleculas) else f"Complex ({len(novas_moleculas)})")
-                aba_3d = Molecule3DViewer(novas_moleculas)
-                window.protein_view(nome_aba, aba_3d)
-            for mol in novas_moleculas:
-                adicionar_recente(window, mol.caminho)
+        despachar_moleculas(window, novas_moleculas, destino)
     
     # Ao clicar em "Open"
     action_open = filemenu.addAction("Open...")
